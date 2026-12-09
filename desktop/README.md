@@ -64,5 +64,6 @@ For users who already work with Docker. This runs the exact container of the onl
 
 With an NVIDIA GPU (Linux, or Windows with WSL 2 and the NVIDIA Container Toolkit), add `--gpus all`; otherwise the container runs on the CPU (on Apple-silicon Macs under emulation, which is slow). The container downloads the model each time it starts.
 
-## Citation
-If CollemBot is useful for your work, please cite [doi:10.1093/etojnl/vgag068](https://doi.org/10.1093/etojnl/vgag068).
+## Publications
+- **CollemBot method (please cite):** Wehrli M, Meyer A, Souza da Silva É, van Loon S, van Hall BG, van Gestel CAM, Natal-da-Luz T, Döring MVR, Feldhaar H, Mair M, Jordan D, Langer M (2026). COLLEMBOT: AI-based counting of Collembola for OECD 232 tests. *Environmental Toxicology and Chemistry.* [doi:10.1093/etojnl/vgag068](https://doi.org/10.1093/etojnl/vgag068)
+- **New endpoints: juvenile size, biomass and cohorts (preprint):** Wehrli M, Aust AS, Raths J, Maccagnan A, Slotsbo S, Renaud M, Holmstrup M, Langer M (2026). The next generation pays: Elevated soil temperature amplifies the effects of five formulated pesticides in mixture on offspring size and biomass in *Folsomia candida*. *bioRxiv.* [doi:10.64898/2026.12.08.771929](https://doi.org/10.64898/2026.12.08.771929). Data and code: [github.com/MichaWehrli/next-generation-pays](https://github.com/MichaWehrli/next-generation-pays)

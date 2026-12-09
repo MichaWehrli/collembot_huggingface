@@ -4,11 +4,16 @@ COLLEMBOT is a reproducible pipeline for counting *Collembola* organisms in ecot
 
 This research project develops and validates an automated counting workflow for *Folsomia candida* in OECD 232 soil ecotoxicology tests, replacing manual counting with a reproducible deep-learning pipeline that improves throughput and reduces operator bias.
 
-Wehrli, M., Meyer, A., da Silva, É. S., et al. (2026).
-COLLEMBOT: AI-based counting of Collembola for OECD 232 Tests.
-Environmental Toxicology and Chemistry.
-Publication DOI: [10.1093/etojnl/vgag068](https://doi.org/10.1093/etojnl/vgag068) 
-([bioRxiv version](https://www.biorxiv.org/content/10.64898/2026.01.16.697653v1))
+## Publications
+- **CollemBot method (please cite):** Wehrli M, Meyer A, Souza da Silva É, van Loon S, van Hall BG, van Gestel CAM, Natal-da-Luz T, Döring MVR, Feldhaar H, Mair M, Jordan D, Langer M (2026). COLLEMBOT: AI-based counting of Collembola for OECD 232 tests. *Environmental Toxicology and Chemistry.* [doi:10.1093/etojnl/vgag068](https://doi.org/10.1093/etojnl/vgag068) ([bioRxiv version](https://www.biorxiv.org/content/10.64898/2026.01.16.697653v1))
+- **New endpoints: juvenile size, biomass and cohorts (preprint):** Wehrli M, Aust AS, Raths J, Maccagnan A, Slotsbo S, Renaud M, Holmstrup M, Langer M (2026). The next generation pays: Elevated soil temperature amplifies the effects of five formulated pesticides in mixture on offspring size and biomass in *Folsomia candida*. *bioRxiv.* [doi:10.64898/2026.12.08.771929](https://doi.org/10.64898/2026.12.08.771929). Data and code: [github.com/MichaWehrli/next-generation-pays](https://github.com/MichaWehrli/next-generation-pays)
+
+## What you can measure with CollemBot
+- Number of animals per image (standard OECD 232 endpoint: juvenile number).
+- Length of every detected animal (pixels; mm with a px/mm scale) and adult/juvenile classes.
+- From these lengths, further endpoints such as juvenile dry mass, total juvenile biomass and cohort structure can be derived, as shown in the preprint above.
+
+**Use it:** [online version](https://huggingface.co/spaces/MichaWehrli/COLLEMBOT) · [desktop version (Windows, macOS)](desktop/)
 
 <p align="center">
   <img src="./collembot.jpg" alt="COLLEMBOT detections"><br>
@@ -301,7 +306,9 @@ This project depends on **YOLOv11 by Ultralytics**, which is licensed under **AG
 ## Citation (required)
 Author attribution is required for academic or derivative use (see `CITATION.md`):
 
-**Wehrli & Meyer & Souza da Silva et al.; 2026; COLLEMBOT: AI-based counting of Collembola for OECD 232 tests (in preparation)**
+**Wehrli M*, Meyer A*, Souza da Silva É*, van Loon S, van Hall BG, van Gestel CAM, Natal-da-Luz T, Döring MVR, Feldhaar H, Mair M, Jordan D, Langer M (2026). COLLEMBOT: AI-based counting of Collembola for OECD 232 tests. *Environmental Toxicology and Chemistry.* https://doi.org/10.1093/etojnl/vgag068**
+
+If you use CollemBot lengths for size, biomass or cohort endpoints, please also cite: Wehrli M, Aust AS, Raths J, Maccagnan A, Slotsbo S, Renaud M, Holmstrup M, Langer M (2026). The next generation pays: Elevated soil temperature amplifies the effects of five formulated pesticides in mixture on offspring size and biomass in *Folsomia candida*. *bioRxiv.* https://doi.org/10.64898/2026.12.08.771929
 
 Authors (* shared first authors): Micha Wehrli*, Adrian Meyer*, Éverton Souza da Silva*, Sam van Loon, Bart G. van Hall, Cornelis A. M. van Gestel, Tiago Natal-da-Luz, Max V. R. Döring, Heike Feldhaar, Magdalena Mair, Denis Jordan, Miriam Langer
 

@@ -1,5 +1,19 @@
 # CollemBot — changelog
 
+## v0.2.5 (2026-12-09) — publications
+Changes AI-assisted (Claude Opus 5.5); maintainer review pending.
+
+- Title page and README list the method paper (ET&C, doi:10.1093/etojnl/vgag068) and the preprint on juvenile size, biomass and cohort endpoints (bioRxiv, doi:10.64898/2026.12.08.771929).
+- Interface text only; analysis and results unchanged.
+
+## v0.2.4 (2026-10-29) — usage log kept over time
+Changes AI-assisted (Claude Opus 5.5); maintainer review pending.
+
+- The Space's Logs tab only shows the current session, so the anonymous usage lines are now also appended to a private Hugging Face dataset (`huggingface_hub.CommitScheduler`, pushed every 5 minutes and when the app stops), plus one line per app start (time, app version, device).
+- Active only on the Space, and only when the Space has the secret `COLLEMBOT_LOG_TOKEN` and the variable `COLLEMBOT_USAGE_DATASET`. Without them, or if an upload fails, the app works as before. The desktop version never sends anything.
+- Fields: `time_utc` (minute), `event` (startup/analysis), `tab`, `client` (browser/script/other), `images`, `seconds`, `status`, `app_version`, `device` (startup only). No IP address, browser details, file names, image content or user/session IDs.
+- Analysis code and results unchanged.
+
 ## v0.2.3 (2026-10-28) — anonymous usage log
 Changes AI-assisted (Claude Opus 5.5); maintainer review pending.
 

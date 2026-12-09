@@ -1922,7 +1922,7 @@ def _make_batch_thumbnail(
 # AI-assisted (Claude Opus 5.5, 2026-10-20); reviewed by: <pending>.
 # Nothing in this block changes detection, fusion or counting.
 
-APP_VERSION = "0.2.3"
+APP_VERSION = "0.2.5"
 
 # v0.2.1: title page shown before the app (interface text only).
 USAGE_NOTICE_MD = """
@@ -1948,8 +1948,10 @@ up, which may take a few minutes, and results that were not downloaded may be lo
 
 **Questions or problems?** Contact [micha.wehrli@eawag.ch](mailto:micha.wehrli@eawag.ch).
 
-If CollemBot is useful for your work, please cite
-[doi:10.1093/etojnl/vgag068](https://doi.org/10.1093/etojnl/vgag068). Thank you!
+### Publications
+
+- **CollemBot method (please cite):** Wehrli M, Meyer A, Souza da Silva É, van Loon S, van Hall BG, van Gestel CAM, Natal-da-Luz T, Döring MVR, Feldhaar H, Mair M, Jordan D, Langer M (2026). COLLEMBOT: AI-based counting of Collembola for OECD 232 tests. *Environmental Toxicology and Chemistry.* [doi:10.1093/etojnl/vgag068](https://doi.org/10.1093/etojnl/vgag068)
+- **New endpoints: juvenile size, biomass and cohorts (preprint):** Wehrli M, Aust AS, Raths J, Maccagnan A, Slotsbo S, Renaud M, Holmstrup M, Langer M (2026). The next generation pays: Elevated soil temperature amplifies the effects of five formulated pesticides in mixture on offspring size and biomass in *Folsomia candida*. *bioRxiv.* [doi:10.64898/2026.12.08.771929](https://doi.org/10.64898/2026.12.08.771929). Data and code: [github.com/MichaWehrli/next-generation-pays](https://github.com/MichaWehrli/next-generation-pays)
 """
 
 USAGE_REMINDER_MD = (
@@ -2009,6 +2011,50 @@ def _client_type(request) -> str:
     return "other"
 
 
+# v0.2.4: optional permanent copy of the usage lines (online version only). Active only on a
+# Hugging Face Space with the secret COLLEMBOT_LOG_TOKEN and the variable COLLEMBOT_USAGE_DATASET
+# (e.g. "user/collembot-usage", a private dataset). Same anonymous fields as the printed line.
+_USAGE_STORE = {"tried": False, "scheduler": None, "file": None}
+
+
+def _usage_store():
+    """Start the uploader once; returns None if not configured or if anything fails."""
+    if _USAGE_STORE["tried"]:
+        return _USAGE_STORE["scheduler"]
+    _USAGE_STORE["tried"] = True
+    repo = os.environ.get("COLLEMBOT_USAGE_DATASET", "").strip()
+    token = os.environ.get("COLLEMBOT_LOG_TOKEN", "").strip()
+    if not (os.environ.get("SPACE_ID") and repo and token):
+        return None
+    try:
+        from huggingface_hub import CommitScheduler
+        folder = Path(tempfile.gettempdir()) / "collembot_usage"
+        folder.mkdir(parents=True, exist_ok=True)
+        stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
+        _USAGE_STORE["file"] = folder / f"usage_{stamp}.jsonl"   # one file per app start
+        _USAGE_STORE["scheduler"] = CommitScheduler(
+            repo_id=repo, repo_type="dataset", folder_path=folder, path_in_repo="usage",
+            every=5, private=True, token=token, allow_patterns=["*.jsonl"])
+        print("[CollemBot usage] permanent copy: on (private dataset)", flush=True)
+    except Exception as exc:   # never break the app because of logging
+        _USAGE_STORE["scheduler"] = None
+        print(f"[CollemBot usage] permanent copy: off ({type(exc).__name__})", flush=True)
+    return _USAGE_STORE["scheduler"]
+
+
+def _usage_record(entry: dict) -> None:
+    """Append one anonymous entry to the permanent copy (if configured)."""
+    scheduler = _usage_store()
+    if scheduler is None:
+        return
+    try:
+        with scheduler.lock:
+            with open(_USAGE_STORE["file"], "a", encoding="utf-8") as fh:
+                fh.write(json.dumps(entry) + "\n")
+    except Exception:
+        pass
+
+
 def _usage_logged(fn, tab: str, count_images):
     """Wrap an analysis function: same inputs and outputs, plus one anonymous log line.
     Gradio passes the request because the wrapper declares a gr.Request parameter."""
@@ -2035,9 +2081,13 @@ def _usage_logged(fn, tab: str, count_images):
             status = "ok"
             return result
         finally:
-            stamp = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
-            print(f"[CollemBot usage] {stamp} | {tab} | {_client_type(request)} | "
-                  f"{n_images} image(s) | {time.monotonic() - start:.0f} s | {status}", flush=True)
+            now = datetime.now(timezone.utc)
+            client, seconds = _client_type(request), round(time.monotonic() - start)
+            print(f"[CollemBot usage] {now:%Y-%m-%d %H:%M} UTC | {tab} | {client} | "
+                  f"{n_images} image(s) | {seconds} s | {status}", flush=True)
+            _usage_record({"time_utc": f"{now:%Y-%m-%d %H:%M}", "event": "analysis", "tab": tab,
+                           "client": client, "images": n_images, "seconds": seconds,
+                           "status": status, "app_version": APP_VERSION})
 
     wrapper.__signature__ = new_sig
     wrapper.__annotations__ = {**getattr(fn, "__annotations__", {}), "request": gr.Request}
@@ -2233,6 +2283,10 @@ def launch_app(
         preferred_device=preferred_device, use_half=use_half,
     )
     RUNTIME_INFO["device"] = str(device)
+    _now = datetime.now(timezone.utc)
+    print(f"[CollemBot usage] {_now:%Y-%m-%d %H:%M} UTC | startup | v{APP_VERSION} | {device}", flush=True)
+    _usage_record({"time_utc": f"{_now:%Y-%m-%d %H:%M}", "event": "startup",
+                   "app_version": APP_VERSION, "device": str(device)})
     if title_page is None:
         title_page = _title_page_default()
 
